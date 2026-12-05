@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modo Treino: Jogo Combina Conceitos para Concursos CESPE / CEBRASPE</title>
+    <meta name="description" content="Treine grátis para concursos públicos ligando conceitos de Português, Informática, Direito Administrativo e Previdenciário contra o relógio.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://simulado-concurso-phi.vercel.app/jogos.html">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script defer src="/_vercel/insights/script.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake { animation: shake 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Cabeçalho -->
+    <header class="bg-blue-950 text-white py-4 px-6 shadow-md">
+        <div class="max-w-4xl mx-auto flex items-center justify-between flex-wrap gap-3">
+            <a href="index.html" class="flex items-center gap-2.5 font-bold text-base hover:text-amber-300 transition">
+                <i class="fa-solid fa-scale-balanced text-amber-400"></i>
+                <span>Simulado CESPE / CEBRASPE</span>
+            </a>
+            <a href="index.html" class="text-xs font-bold bg-blue-900 hover:bg-blue-800 px-3.5 py-2 rounded-xl border border-blue-700 transition">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Voltar ao Simulado
+            </a>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+            
+            <!-- Título e Seletor de Matéria -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200">
+                        <i class="fa-solid fa-bolt mr-1"></i> Modo Treino Rápido
+                    </span>
+                    <h1 class="text-2xl font-extrabold text-slate-900 mt-2">Combina Conceitos</h1>
+                    <p class="text-sm text-slate-500">Toque em um termo da esquerda e depois no seu significado correto à direita.</p>
+                </div>
+
+                <!-- Placar e Cronômetro -->
+                <div class="flex items-center gap-3 bg-slate-100 px-4 py-2.5 rounded-xl border border-slate-200 self-start">
+                    <div class="text-center pr-3 border-r border-slate-300">
+                        <span class="block text-[10px] font-bold uppercase text-slate-500">Tempo</span>
+                        <span id="timer" class="text-lg font-extrabold text-blue-950">0.0s</span>
+                    </div>
+                    <div class="text-center pl-1">
+                        <span class="block text-[10px] font-bold uppercase text-slate-500">Erros</span>
+                        <span id="erros-count" class="text-lg font-extrabold text-rose-600">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botões de Escolha de Matéria -->
+            <div class="mb-6">
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Escolha a Disciplina:</label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="categorias-btn">
+                    <button onclick="iniciarJogo('portugues')" data-cat="portugues" class="cat-btn bg-blue-950 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition">
+                        <i class="fa-solid fa-book mr-1"></i> Conjunções (PT)
+                    </button>
+                    <button onclick="iniciarJogo('informatica')" data-cat="informatica" class="cat-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 px-3 rounded-xl transition">
+                        <i class="fa-solid fa-laptop-code mr-1"></i> Atalhos (Info)
+                    </button>
+                    <button onclick="iniciarJogo('administrativo')" data-cat="administrativo" class="cat-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 px-3 rounded-xl transition">
+                        <i class="fa-solid fa-landmark mr-1"></i> Dir. Administrativo
+                    </button>
+                    <button onclick="iniciarJogo('previdenciario')" data-cat="previdenciario" class="cat-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 px-3 rounded-xl transition">
+                        <i class="fa-solid fa-shield-halved mr-1"></i> Previdenciário
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabuleiro do Jogo (Duas Colunas) -->
+            <div id="tabuleiro" class="grid grid-cols-2 gap-3 sm:gap-6">
+                <div id="coluna-esquerda" class="space-y-3"></div>
+                <div id="coluna-direita" class="space-y-3"></div>
+            </div>
+
+            <!-- Tela de Vitória -->
+            <div id="tela-vitoria" class="hidden text-center py-8 space-y-5 bg-emerald-50/60 rounded-2xl border border-emerald-200 mt-4 px-4">
+                <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-2xl shadow-sm">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Rodada Concluída!</h2>
+                    <p id="resumo-vitoria" class="text-sm text-slate-600 mt-1"></p>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <button onclick="iniciarJogo(categoriaAtual)" class="bg-blue-950 hover:bg-blue-900 text-white font-bold text-sm px-5 py-3 rounded-xl transition">
+                        <i class="fa-solid fa-rotate-right mr-1.5"></i> Nova Rodada
+                    </button>
+                    <button onclick="compartilharRecorde()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-5 py-3 rounded-xl transition inline-flex items-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-lg"></i> Desafiar no WhatsApp
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Texto SEO explicativo -->
+        <section class="mt-8 text-slate-600 text-sm leading-relaxed px-2">
+            <h2 class="text-lg font-bold text-slate-800 mb-2">Por que treinar associação rápida de conceitos para o Cebraspe?</h2>
+            <p>
+                As provas elaboradas pela banca <strong>CESPE / CEBRASPE</strong> costumam cobrar o sentido exato de conectivos na Língua Portuguesa, atalhos de navegadores em Noções de Informática, atributos dos atos administrativos e prazos de carência no Direito Previdenciário. O jogo <strong>Combina Conceitos</strong> ajuda a fixar essas associações na memória de curto e longo prazo de forma dinâmica.
+            </p>
+        </section>
+    </main>
+
+    <script>
+        const bancoPares = {
+            portugues: [
+                { id: 1, termo: "Contudo / Todavia", definicao: "Oposição / Adversativa" },
+                { id: 2, termo: "Portanto / Logo", definicao: "Conclusão" },
+                { id: 3, termo: "Embora / Conquanto", definicao: "Concessão (ressalva)" },
+                { id: 4, termo: "Porquanto / Visto que", definicao: "Causa ou Explicação" },
+                { id: 5, termo: "Caso / Desde que", definicao: "Condição" },
+                { id: 6, termo: "A fim de que / Para que", definicao: "Finalidade" },
+                { id: 7, termo: "À medida que", definicao: "Proporção" },
+                { id: 8, termo: "Consoante / Segundo", definicao: "Conformidade" }
+            ],
+            informatica: [
+                { id: 1, termo: "Ctrl + Shift + N", definicao: "Nova janela anônima (Chrome)" },
+                { id: 2, termo: "Ctrl + Shift + T", definicao: "Reabrir última aba fechada" },
+                { id: 3, termo: "Ctrl + H", definicao: "Abrir histórico de navegação" },
+                { id: 4, termo: "Ctrl + J", definicao: "Abrir lista de downloads" },
+                { id: 5, termo: "F5 ou Ctrl + R", definicao: "Recarregar a página atual" },
+                { id: 6, termo: "Ctrl + D", definicao: "Salvar página nos favoritos" },
+                { id: 7, termo: "Alt + Tab", definicao: "Alternar entre janelas abertas" },
+                { id: 8, termo: "Win + L", definicao: "Bloquear a tela do Windows" }
+            ],
+            administrativo: [
+                { id: 1, termo: "Autoexecutoriedade", definicao: "Executar ato sem ordem judicial" },
+                { id: 2, termo: "Imperatividade", definicao: "Impor obrigação unilateral ao terceiro" },
+                { id: 3, termo: "Presunção de Legitimidade", definicao: "Ato nasce válido até prova em contrário" },
+                { id: 4, termo: "Poder Hierárquico", definicao: "Organizar, delegar e avocar funções" },
+                { id: 5, termo: "Poder Disciplinar", definicao: "Punir servidores e contratados" },
+                { id: 6, termo: "Poder de Polícia", definicao: "Limitar direitos em prol do interesse público" },
+                { id: 7, termo: "Anulação", definicao: "Extinção de ato ilegal (efeito ex tunc)" },
+                { id: 8, termo: "Revogação", definicao: "Extinção por conveniência e oportunidade" }
+            ],
+            previdenciario: [
+                { id: 1, termo: "Carência: Auxílio-Doença", definicao: "12 contribuições mensais" },
+                { id: 2, termo: "Carência: Aposentadoria", definicao: "180 contribuições mensais" },
+                { id: 3, termo: "Carência: Salário-Maternidade (CI)", definicao: "10 contribuições mensais" },
+                { id: 4, termo: "Carência: Pensão por Morte", definicao: "Isenta de carência (0 meses)" },
+                { id: 5, termo: "Princípio da Anterioridade", definicao: "Novas contribuições só após 90 dias" },
+                { id: 6, termo: "Segurado Especial", definicao: "Produtor rural em regime de economia familiar" },
+                { id: 7, termo: "Dependente 1ª Classe", definicao: "Cônjuge, companheiro(a) e filho menor de 21" },
+                { id: 8, termo: "Contribuição Patronal", definicao: "20% sobre a folha de remunerações" }
+            ]
+        };
+
+        let categoriaAtual = 'portugues';
+        let selecionadoEsq = null;
+        let selecionadoDir = null;
+        let acertos = 0;
+        let erros = 0;
+        let totalPares = 5;
+        let segundos = 0;
+        let intervaloTimer = null;
+
+        function embaralhar(array) {
+            return [...array].sort(() => Math.random() - 0.5);
+        }
+
+        function iniciarJogo(categoria) {
+            categoriaAtual = categoria;
+            selecionadoEsq = null;
+            selecionadoDir = null;
+            acertos = 0;
+            erros = 0;
+            segundos = 0;
+
+            document.getElementById('erros-count').innerText = '0';
+            document.getElementById('timer').innerText = '0.0s';
+            document.getElementById('tela-vitoria').classList.add('hidden');
+            document.getElementById('tabuleiro').classList.remove('hidden');
+
+            // Atualiza estilo dos botões de disciplina
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === categoria) {
+                    btn.className = 'cat-btn bg-blue-950 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition shadow-sm';
+                } else {
+                    btn.className = 'cat-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 px-3 rounded-xl transition';
+                }
+            });
+
+            // Sorteia 5 pares da disciplina escolhida
+            const paresSorteados = embaralhar(bancoPares[categoria]).slice(0, totalPares);
+            const listaEsq = embaralhar(paresSorteados);
+            const listaDir = embaralhar(paresSorteados);
+
+            const colEsq = document.getElementById('coluna-esquerda');
+            const colDir = document.getElementById('coluna-direita');
+            colEsq.innerHTML = '';
+            colDir.innerHTML = '';
+
+            listaEsq.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = 'card-esq w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-400 font-bold text-xs sm:text-sm text-slate-800 transition shadow-sm min-h-[64px] flex items-center';
+                btn.dataset.id = item.id;
+                btn.innerText = item.termo;
+                btn.onclick = () => selecionarEsquerda(btn);
+                colEsq.appendChild(btn);
+            });
+
+            listaDir.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = 'card-dir w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-slate-200 bg-slate-50 hover:border-amber-400 font-medium text-xs sm:text-sm text-slate-700 transition shadow-sm min-h-[64px] flex items-center';
+                btn.dataset.id = item.id;
+                btn.innerText = item.definicao;
+                btn.onclick = () => selecionarDireita(btn);
+                colDir.appendChild(btn);
+            });
+
+            clearInterval(intervaloTimer);
+            intervaloTimer = setInterval(() => {
+                segundos += 0.1;
+                document.getElementById('timer').innerText = segundos.toFixed(1) + 's';
+            }, 100);
+        }
+
+        function selecionarEsquerda(btn) {
+            if (btn.disabled) return;
+            document.querySelectorAll('.card-esq').forEach(b => {
+                if (!b.disabled) b.classList.remove('border-blue-700', 'bg-blue-50', 'ring-2', 'ring-blue-200');
+            });
+            btn.classList.add('border-blue-700', 'bg-blue-50', 'ring-2', 'ring-blue-200');
+            selecionadoEsq = btn;
+            verificarPar();
+        }
+
+        function selecionarDireita(btn) {
+            if (btn.disabled) return;
+            document.querySelectorAll('.card-dir').forEach(b => {
+                if (!b.disabled) b.classList.remove('border-amber-500', 'bg-amber-50', 'ring-2', 'ring-amber-200');
+            });
+            btn.classList.add('border-amber-500', 'bg-amber-50', 'ring-2', 'ring-amber-200');
+            selecionadoDir = btn;
+            verificarPar();
+        }
+
+        function verificarPar() {
+            if (!selecionadoEsq || !selecionadoDir) return;
+
+            const esq = selecionadoEsq;
+            const dir = selecionadoDir;
+            selecionadoEsq = null;
+            selecionadoDir = null;
+
+            if (esq.dataset.id === dir.dataset.id) {
+                // Acertou o par
+                [esq, dir].forEach(el => {
+                    el.disabled = true;
+                    el.className = 'w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-xs sm:text-sm min-h-[64px] flex items-center opacity-75 transition';
+                });
+                acertos++;
+                if (acertos === totalPares) finalizarJogo();
+            } else {
+                // Errou o par
+                erros++;
+                document.getElementById('erros-count').innerText = erros;
+                [esq, dir].forEach(el => {
+                    el.classList.add('border-rose-500', 'bg-rose-50', 'animate-shake');
+                    setTimeout(() => {
+                        el.classList.remove('border-rose-500', 'bg-rose-50', 'animate-shake', 'border-blue-700', 'bg-blue-50', 'border-amber-500', 'bg-amber-50', 'ring-2', 'ring-blue-200', 'ring-amber-200');
+                    }, 450);
+                });
+            }
+        }
+
+        function finalizarJogo() {
+            clearInterval(intervaloTimer);
+            document.getElementById('tabuleiro').classList.add('hidden');
+            document.getElementById('tela-vitoria').classList.remove('hidden');
+            document.getElementById('resumo-vitoria').innerHTML = 
+                `Você combinou todos os 5 conceitos em <strong>${segundos.toFixed(1)} segundos</strong> com <strong>${erros} erro(s)</strong>.`;
+        }
+
+        function compartilharRecorde() {
+            const nomesCat = {
+                portugues: 'Conjunções (Português)',
+                informatica: 'Atalhos (Informática)',
+                administrativo: 'Direito Administrativo',
+                previdenciario: 'Direito Previdenciário'
+            };
+            const texto = `⚡ *Desafio Combina Conceitos — Concursos*\n\n` +
+                          `📚 Matéria: *${nomesCat[categoriaAtual]}*\n` +
+                          `⏱️ Meu Tempo: *${segundos.toFixed(1)} segundos* (${erros} erros)\n\n` +
+                          `Consegue ser mais rápido que eu? Jogue grátis aqui:\n${window.location.origin}/jogos.html`;
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, '_blank');
+        }
+
+        // Inicia automaticamente ao abrir a página
+        iniciarJogo('portugues');
+    </script>
+</body>
+</html>
