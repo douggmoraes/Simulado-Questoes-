@@ -5,6 +5,10 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://simulado-concurso-phi.vercel.app/jogos.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://simulado-concurso-phi.vercel.app/sobre.html</loc>
     <priority>0.8</priority>
   </url>
@@ -21,7 +25,3 @@
     <priority>0.5</priority>
   </url>
 </urlset>
-<url>
-  <loc>https://simulado-concurso-phi.vercel.app/jogos.html</loc>
-  <priority>0.8</priority>
-</url>
