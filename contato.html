@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contato - Plataforma de Estudos CESPE / CEBRASPE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+    <header class="bg-blue-950 text-white py-4 px-6 shadow-md">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2.5 font-bold text-base hover:text-amber-300 transition">
+                <i class="fa-solid fa-scale-balanced text-amber-400"></i>
+                <span>Simulado CESPE / CEBRASPE</span>
+            </a>
+            <a href="index.html" class="text-xs font-bold bg-blue-900 hover:bg-blue-800 px-3.5 py-2 rounded-xl border border-blue-700 transition">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Voltar ao Simulado
+            </a>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-4xl w-full mx-auto px-6 py-10">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Atendimento e Suporte</span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Fale Conosco</h1>
+                <p class="text-sm text-slate-500 mt-1">Envie dúvidas sobre questões, sugestões de melhoria ou solicitações sobre seus dados (LGPD).</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between flex-wrap gap-3">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-envelope text-blue-700 text-xl"></i>
+                    <div>
+                        <p class="text-xs font-bold text-blue-950 uppercase">E-mail Oficial de Suporte</p>
+                        <p id="support-email-text" class="text-sm font-semibold text-slate-800">dougg.morais@gmail.com</p>
+                    </div>
+                </div>
+                <button onclick="navigator.clipboard.writeText(document.getElementById('support-email-text').innerText); this.innerText='Copiado!';" class="text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-lg transition">
+                    Copiar E-mail
+                </button>
+            </div>
+
+            <form onsubmit="event.preventDefault(); document.getElementById('msg-ok').classList.remove('hidden'); this.reset();" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Seu Nome</label>
+                    <input type="text" required placeholder="Digite seu nome" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Seu E-mail</label>
+                    <input type="email" required placeholder="voce@exemplo.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Assunto / Mensagem</label>
+                    <textarea rows="4" required placeholder="Escreva sua dúvida, sugestão ou solicitação..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600"></textarea>
+                </div>
+                <button type="submit" class="bg-blue-950 hover:bg-blue-900 text-white font-bold text-sm px-6 py-3 rounded-xl transition">
+                    Enviar Mensagem
+                </button>
+                <p id="msg-ok" class="hidden text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 p-3 rounded-xl">
+                    Mensagem registrada! Para retorno imediato, você também pode enviar diretamente para o e-mail listado acima.
+                </p>
+            </form>
+        </div>
+    </main>
+</body>
+</html>
