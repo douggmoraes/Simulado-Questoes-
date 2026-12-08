@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
         typeof item.source_id !== "string" ||
         item.source_id.length < 1 ||
         item.source_id.length > 120 ||
-        !["C", "E"].includes(item.answer)
+        !["C", "E", "B"].includes(item.answer)
       ) {
         return jsonResponse({ error: "Há uma resposta em formato inválido." }, 400);
       }
@@ -72,8 +72,8 @@ Deno.serve(async (req) => {
     const forwardedFor = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
     const clientIp =
       req.headers.get("cf-connecting-ip") ||
-      forwardedFor ||
-      req.headers.get("x-real-ip");
+      req.headers.get("x-real-ip") ||
+      forwardedFor;
 
     if (!clientIp) {
       return jsonResponse({ error: "Não foi possível validar a origem da solicitação." }, 400);
