@@ -1978,6 +1978,10 @@
         const SUMMARY_FAVS_KEY = "cebraspe_summary_favs_v1";
 
         let QUESTION_BANK = [];
+        const TURNSTILE_SITE_KEY = "COLE_A_CHAVE_PUBLICA_DO_TURNSTILE_AQUI";
+        let gradingSessionToken = null;
+        let gradingSessionExpiresAt = 0;
+        let gradingSessionPromise = null;
         let appBootstrapped = false;
 
         let selectedDiscipline = "ALL";
@@ -2433,10 +2437,85 @@
             return QUESTION_BANK.length;
         }
 
+        async function requestTurnstileToken() {
+            if (!TURNSTILE_SITE_KEY || TURNSTILE_SITE_KEY.includes("COLE_A_CHAVE")) {
+                throw new Error("A proteção anti-robô ainda precisa ser configurada.");
+            }
+
+            const startedAt = Date.now();
+            while (!window.turnstile) {
+                if (Date.now() - startedAt > 15000) {
+                    throw new Error("A proteção anti-robô demorou para carregar. Atualize a página e tente novamente.");
+                }
+                await new Promise(resolve => setTimeout(resolve, 150));
+            }
+
+            const container = document.getElementById("turnstile-container");
+            if (!container) throw new Error("Área de verificação anti-robô não encontrada.");
+            container.innerHTML = "";
+
+            return await new Promise((resolve, reject) => {
+                let widgetId = null;
+                const removeWidget = () => {
+                    if (widgetId !== null && window.turnstile) {
+                        try { window.turnstile.remove(widgetId); } catch (_) {}
+                    }
+                };
+
+                widgetId = window.turnstile.render(container, {
+                    sitekey: TURNSTILE_SITE_KEY,
+                    size: "invisible",
+                    appearance: "interaction-only",
+                    callback: token => {
+                        removeWidget();
+                        resolve(token);
+                    },
+                    "error-callback": () => {
+                        removeWidget();
+                        reject(new Error("A verificação anti-robô falhou. Tente novamente."));
+                    },
+                    "expired-callback": () => {
+                        removeWidget();
+                        reject(new Error("A verificação anti-robô expirou. Tente novamente."));
+                    }
+                });
+
+                window.turnstile.execute(widgetId);
+            });
+        }
+
+        async function getGradingSessionToken() {
+            if (gradingSessionToken && Date.now() < gradingSessionExpiresAt) {
+                return gradingSessionToken;
+            }
+            if (gradingSessionPromise) return gradingSessionPromise;
+
+            gradingSessionPromise = (async () => {
+                const client = window.simuladoSupabaseClient;
+                if (!client) throw new Error("Conexão com o Supabase indisponível.");
+                const turnstileToken = await requestTurnstileToken();
+                const { data, error } = await client.functions.invoke("create-grading-session", {
+                    body: { turnstile_token: turnstileToken }
+                });
+                if (error) throw error;
+                if (!data?.session_token) throw new Error("O servidor não confirmou a sessão segura.");
+                gradingSessionToken = data.session_token;
+                gradingSessionExpiresAt = Date.now() + Math.max(60, Number(data.expires_in || 1800) - 60) * 1000;
+                return gradingSessionToken;
+            })();
+
+            try {
+                return await gradingSessionPromise;
+            } finally {
+                gradingSessionPromise = null;
+            }
+        }
+
         async function gradeQuestionsOnServer(questions, answers) {
             const client = window.simuladoSupabaseClient;
             if (!client) throw new Error("A conexão com o serviço de correção não está disponível.");
 
+            const sessionToken = await getGradingSessionToken();
             const resultsById = new Map();
             for (let offset = 0; offset < questions.length; offset += 100) {
                 const chunk = questions.slice(offset, offset + 100);
@@ -2445,7 +2524,7 @@
                     answer: answers[offset + index] || "B"
                 }));
                 const { data, error } = await client.functions.invoke("grade-questions", {
-                    body: { answers: payload }
+                    body: { answers: payload, session_token: sessionToken }
                 });
                 if (error) throw error;
                 (data?.results || []).forEach(result => resultsById.set(result.source_id, result));
@@ -4144,6 +4223,7 @@
     <!-- INTEGRAÇÃO SUPABASE: AUTENTICAÇÃO, PERFIL E HISTÓRICO DE SIMULADOS    -->
     <!-- ===================================================================== -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script id="turnstile-script" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 
     <!-- Modal de Login / Cadastro -->
     <div id="sb-auth-modal"
@@ -4231,6 +4311,7 @@
     </div>
 
     <!-- Toast de Notificação -->
+    <div id="turnstile-container" aria-hidden="true" class="fixed -left-[10000px] top-0"></div>
     <div id="sb-toast"
         class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-900 text-white border border-slate-700 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-semibold">
         <i id="sb-toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
