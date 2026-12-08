@@ -21,6 +21,50 @@ async function sha256(value: string): Promise<string> {
     .join("");
 }
 
+function base64UrlDecode(value: string): Uint8Array {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
+  const binary = atob(padded);
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+}
+
+async function verifyGradingSession(
+  token: string,
+  secret: string,
+  clientIp: string,
+  pepper: string,
+): Promise<boolean> {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 2) return false;
+
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["verify"],
+    );
+    const validSignature = await crypto.subtle.verify(
+      "HMAC",
+      key,
+      base64UrlDecode(parts[1]),
+      new TextEncoder().encode(parts[0]),
+    );
+    if (!validSignature) return false;
+
+    const payload = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[0])));
+    if (typeof payload.exp !== "number" || payload.exp <= Math.floor(Date.now() / 1000)) {
+      return false;
+    }
+
+    const expectedIpHash = await sha256(clientIp + ":" + pepper);
+    return payload.ip_hash === expectedIpHash;
+  } catch {
+    return false;
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -34,8 +78,9 @@ Deno.serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const rateLimitPepper = Deno.env.get("GRADING_RATE_LIMIT_PEPPER");
+    const sessionSecret = Deno.env.get("GRADING_SESSION_SECRET");
 
-    if (!supabaseUrl || !serviceRoleKey || !rateLimitPepper) {
+    if (!supabaseUrl || !serviceRoleKey || !rateLimitPepper || !sessionSecret) {
       console.error("Configuração obrigatória ausente na Edge Function.");
       return jsonResponse({ error: "Serviço de correção indisponível." }, 503);
     }
@@ -77,6 +122,14 @@ Deno.serve(async (req) => {
 
     if (!clientIp) {
       return jsonResponse({ error: "Não foi possível validar a origem da solicitação." }, 400);
+    }
+
+    const sessionToken = body?.session_token;
+    if (
+      typeof sessionToken !== "string" ||
+      !(await verifyGradingSession(sessionToken, sessionSecret, clientIp, rateLimitPepper))
+    ) {
+      return jsonResponse({ error: "Sessão de segurança expirada ou inválida. Atualize a verificação e tente novamente." }, 403);
     }
 
     const bucketHash = await sha256(`${clientIp}:${rateLimitPepper}`);
