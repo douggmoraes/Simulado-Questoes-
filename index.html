@@ -2001,6 +2001,7 @@
             timerSeconds: 0,
             timerInterval: null,
             isPaused: false,
+            isGrading: false,
             showReviewConcepts: true
         };
 
@@ -2765,6 +2766,7 @@
 
             quizState.questions = selected;
             quizState.answers = {};
+            quizState.isGrading = false;
             quizState.currentIndex = 0;
             quizState.gridPage = 0;
             quizState.passageExpanded = true;
@@ -4427,21 +4429,22 @@
                 const originalFn = window[fnName];
                 window[fnName] = function (...args) {
                     const res = originalFn.apply(this, args);
-                    setTimeout(extractAndSaveFromDOMOrState, 400);
+                    if (res && typeof res.then === "function") {
+                        res.then(() => setTimeout(extractAndSaveFromDOMOrState, 400))
+                           .catch(() => {});
+                    } else {
+                        setTimeout(extractAndSaveFromDOMOrState, 400);
+                    }
                     return res;
                 };
                 window[fnName].__sbHooked = true;
             }
         });
 
-        document.addEventListener('click', (e) => {
-            const btn = e.target.closest('button');
-            if (!btn) return;
-            const label = (btn.innerText || '').toLowerCase();
-            if (label.includes('finalizar') || label.includes('encerrar simulado') || label.includes('concluir prova')) {
-                setTimeout(extractAndSaveFromDOMOrState, 600);
-            }
-        });
+        // A conclusão já é capturada pelo wrapper da função finishQuiz.
+    }
+
+
     }
 
     function extractAndSaveFromDOMOrState() {
@@ -4458,7 +4461,7 @@
                 const userAns = st.answers ? st.answers[idx] : (st.userAnswers ? st.userAnswers[idx] : q.userAnswer);
                 answersMap[qId] = userAns ?? null;
 
-                if (userAns === null || userAns === undefined || userAns === '') {
+                if (userAns === null || userAns === undefined || userAns === '' || userAns === 'B') {
                     blank++;
                 } else if (userAns === q.answer || userAns === q.gabarito || userAns === q.correct) {
                     correct++;
@@ -4468,7 +4471,7 @@
             });
 
             const total = st.questions.length;
-            const netScore = Math.max(0, correct - wrong); // Regra Cebraspe: 1 errada anula 1 certa
+            const netScore = correct - wrong; // Regra Cebraspe: 1 errada anula 1 certa
             const pct = total > 0 ? Number(((correct / total) * 100).toFixed(2)) : 0;
 
             window.sbSaveSimuladoAttempt({
