@@ -35,19 +35,19 @@ BEGIN
     ON CONFLICT (bucket_hash) DO UPDATE
     SET
         item_count = CASE
-            WHEN public.grading_rate_limits.window_started_at < now() - interval '1 minute'
+            WHEN public.grading_rate_limits.window_started_at < now() - interval '10 minutes'
                 THEN EXCLUDED.item_count
             ELSE public.grading_rate_limits.item_count + EXCLUDED.item_count
         END,
         window_started_at = CASE
-            WHEN public.grading_rate_limits.window_started_at < now() - interval '1 minute'
+            WHEN public.grading_rate_limits.window_started_at < now() - interval '10 minutes'
                 THEN now()
             ELSE public.grading_rate_limits.window_started_at
         END,
         updated_at = now()
     RETURNING item_count INTO current_count;
 
-    RETURN current_count <= 300;
+    RETURN current_count <= 1200;
 END;
 $$;
 
