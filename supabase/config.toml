@@ -1,0 +1,4 @@
+project_id = "wnvrpjqeecfayheopzqk"
+
+[functions.grade-questions]
+verify_jwt = false
