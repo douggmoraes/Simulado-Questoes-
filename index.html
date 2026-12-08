@@ -3952,7 +3952,7 @@
         // =========================================================================
         // GERADOR DE PDF (usa a caixa de impressão nativa do navegador)
         // =========================================================================
-        function generateQuestionsPDF(forceScope = null) {
+        async function generateQuestionsPDF(forceScope = null) {
             try {
                 const scope = forceScope || document.getElementById("pdf-scope")?.value || "batch";
                 const includeComments = document.getElementById("pdf-comments")?.checked ?? true;
@@ -3968,6 +3968,14 @@
                         ? "Ainda não há uma prova ou simulado realizado para exportar. Inicie e finalize um simulado primeiro."
                         : "Não há questões para exportar com os filtros atuais.");
                     return;
+                }
+
+                if (scope !== "attempt" && includeComments) {
+                    if (questions.length > 100) {
+                        showToast("Para gerar um PDF comentado, selecione no máximo 100 questões por vez.", true);
+                        return;
+                    }
+                    await gradeQuestionsOnServer(questions, questions.map(() => "B"));
                 }
 
                 const disciplineNames = {
