@@ -33,7 +33,7 @@ const supabase = createClient(supabaseUrl, serviceRoleKey, {
 });
 
 function extractConst(source, name) {
-  const marker = new RegExp(`\bconst\s+${name}\s*=\s*`);
+  const marker = new RegExp("\\bconst\\s+" + name + "\\s*=\\s*");
   const match = marker.exec(source);
   if (!match) throw new Error(`Não encontrei a declaração ${name} no index.html.`);
 
@@ -226,7 +226,7 @@ async function main() {
           ? "CEBRASPE • Inédita"
           : examLabels[counter % examLabels.length];
         const prefixAnswer = item.a === "C" ? "Correto." : "Errado.";
-        const explanation = /^(Correto|Errado)\\./.test(item.e)
+        const explanation = /^(Correto|Errado)\./.test(item.e)
           ? item.e
           : `${prefixAnswer} ${item.e}`;
 
