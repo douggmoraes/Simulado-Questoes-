@@ -58,7 +58,7 @@ function extractConst(source, name) {
     }
     if (quote) {
       if (escaped) { escaped = false; continue; }
-      if (ch === "\\\\") { escaped = true; continue; }
+      if (ch === "\\") { escaped = true; continue; }
       if (ch === quote) quote = null;
       continue;
     }
