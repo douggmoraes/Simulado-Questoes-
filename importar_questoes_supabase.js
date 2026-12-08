@@ -212,9 +212,11 @@ async function main() {
     const prefix = discipline.slice(0, 4);
     let counter = fixedQuestions.filter((q) => q.discipline === discipline).length + 1;
 
-    for (const group of (parametric[discipline] ?? [])) {
-      for (let i = 0; i < (group.items ?? []).length; i++) {
-        const item = group.items[i];
+    const groups = parametric[discipline] ?? [];
+    for (let gIdx = 0; gIdx < groups.length; gIdx++) {
+      const group = groups[gIdx];
+      for (let iIdx = 0; iIdx < (group.items ?? []).length; iIdx++) {
+        const item = group.items[iIdx];
         const key = normalizeStatement(item.s);
         if (!key || seen.has(key)) continue;
         seen.add(key);
