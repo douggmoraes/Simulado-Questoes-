@@ -219,7 +219,7 @@ async function main() {
         if (!key || seen.has(key)) continue;
         seen.add(key);
 
-        const isOriginal = (parametricQuestions.length + i) % 2 === 1;
+        const isOriginal = (gIdx + iIdx) % 2 === 1;
         const year = isOriginal
           ? "CEBRASPE • Inédita"
           : examLabels[counter % examLabels.length];
