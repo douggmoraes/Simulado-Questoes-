@@ -43,7 +43,7 @@ BEGIN
         ON q.source_id = submitted.source_id
     INNER JOIN public.question_answers AS qa
         ON qa.question_id = q.id
-    WHERE submitted.answer IN ('C', 'E');
+    WHERE submitted.answer IN ('C', 'E', 'B');
 END;
 $$;
 
