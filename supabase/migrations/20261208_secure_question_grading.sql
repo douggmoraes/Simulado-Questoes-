@@ -1,6 +1,7 @@
 -- Correção de questões sem expor a tabela question_answers ao navegador.
 -- O visitante continua podendo usar o simulado sem criar conta.
--- A função aceita no máximo 100 respostas por chamada.
+-- Somente a Edge Function (service_role) pode chamar esta função interna.
+-- A Edge Function deve validar proteção anti-bot e aplicar limite por IP/sessão.
 
 CREATE OR REPLACE FUNCTION public.grade_question_batch(p_answers jsonb)
 RETURNS TABLE (
@@ -47,10 +48,10 @@ END;
 $$;
 
 REVOKE ALL ON FUNCTION public.grade_question_batch(jsonb)
-FROM PUBLIC;
+FROM PUBLIC, anon, authenticated;
 
 GRANT EXECUTE ON FUNCTION public.grade_question_batch(jsonb)
-TO anon, authenticated;
+TO service_role;
 
--- A tabela de gabaritos continua sem SELECT público.
-REVOKE ALL ON TABLE public.question_answers FROM anon;
+-- A tabela de gabaritos nunca deve ser consultável pelo navegador.
+REVOKE ALL ON TABLE public.question_answers FROM PUBLIC, anon, authenticated;
