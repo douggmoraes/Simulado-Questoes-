@@ -2960,12 +2960,27 @@
             label.textContent = quizState.passageExpanded ? "Recolher Texto" : "Expandir Texto";
         }
 
-        function handleAnswer(choice) {
+        async function handleAnswer(choice) {
+            if (quizState.isGrading) return;
             const idx = quizState.currentIndex;
             const q = quizState.questions[idx];
+            if (!q) return;
             quizState.answers[idx] = choice;
 
-            if (choice === "C" || choice === "E") {
+            if (selectedMode === "study" && !q.answer) {
+                quizState.isGrading = true;
+                showToast("Corrigindo sua resposta...");
+                try {
+                    await gradeQuestionsOnServer([q], [choice]);
+                } catch (err) {
+                    console.error("Erro na correção imediata:", err);
+                    showToast("Não foi possível corrigir agora. Tente marcar a resposta novamente.", true);
+                } finally {
+                    quizState.isGrading = false;
+                }
+            }
+
+            if (q.answer && choice !== "B") {
                 userHistory.solved[q.id] = {
                     isCorrect: choice === q.answer,
                     lastAnswer: choice,
@@ -2973,7 +2988,6 @@
                 };
                 saveHistory();
             }
-
             renderQuestionCard();
             renderQuestionGrid();
         }
@@ -3084,7 +3098,20 @@
             document.getElementById("finish-modal").classList.add("hidden");
         }
 
-        function finishQuiz() {
+        async function finishQuiz() {
+            if (quizState.isGrading) return;
+            quizState.isGrading = true;
+            showToast("Enviando respostas para correção segura...");
+            try {
+                const submittedAnswers = quizState.questions.map((q, idx) => quizState.answers[idx] || "B");
+                await gradeQuestionsOnServer(quizState.questions, submittedAnswers);
+            } catch (err) {
+                console.error("Erro ao corrigir o simulado:", err);
+                showToast(err.message || "Não foi possível corrigir o simulado. Tente novamente.", true);
+                quizState.isGrading = false;
+                return;
+            }
+            quizState.isGrading = false;
             closeFinishModal();
             stopTimer();
 
