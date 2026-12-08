@@ -2999,6 +2999,7 @@
         }
 
         function navigateQuestion(delta) {
+            if (quizState.isGrading) return;
             const next = quizState.currentIndex + delta;
             if (next < 0) return;
             if (next >= quizState.questions.length) {
@@ -3076,6 +3077,7 @@
         }
 
         function changeGridPage(delta) {
+            if (quizState.isGrading) return;
             const totalPages = Math.ceil(quizState.questions.length / 25);
             const next = quizState.gridPage + delta;
             if (next >= 0 && next < totalPages) {
