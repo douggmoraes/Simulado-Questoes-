@@ -2634,15 +2634,19 @@
         function populateTopicFilter() {
             const select = document.getElementById("topic-filter");
             if (!select) return;
-            select.innerHTML = `<option value="ALL">Todos os Eixos Temáticos</option>`;
+            select.innerHTML = \`<option value="ALL">Todos os Eixos Temáticos</option>\`;
 
-            const discs = selectedDiscipline === "ALL" ? Object.keys(TOPICS_BY_DISCIPLINE) : [selectedDiscipline];
+            const discs = selectedDiscipline === "ALL" ? Object.keys(DISCIPLINE_META) : [selectedDiscipline];
             discs.forEach(disc => {
-                const topics = TOPICS_BY_DISCIPLINE[disc] || [];
-                topics.forEach(t => {
-                    const label = selectedDiscipline === "ALL" ? `[${DISCIPLINE_META[disc].label}] ${t}` : t;
+                const topics = [...new Set(QUESTION_BANK
+                    .filter(q => q.discipline === disc)
+                    .map(q => q.topic)
+                    .filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+                topics.forEach(topic => {
+                    const label = selectedDiscipline === "ALL" ? \`[\${DISCIPLINE_META[disc].label}] \${topic}\` : topic;
                     const opt = document.createElement("option");
-                    opt.value = t;
+                    opt.value = topic;
                     opt.textContent = label;
                     select.appendChild(opt);
                 });
@@ -3315,15 +3319,17 @@
             const topicSel = document.getElementById("fc-topic-filter");
             if (!topicSel) return;
 
-            topicSel.innerHTML = `<option value="ALL">Todos os Eixos</option>`;
-            const discs = disc === "ALL" ? Object.keys(TOPICS_BY_DISCIPLINE) : [disc];
-            discs.forEach(d => {
-                (TOPICS_BY_DISCIPLINE[d] || []).forEach(t => {
-                    const opt = document.createElement("option");
-                    opt.value = t;
-                    opt.textContent = disc === "ALL" ? `[${DISCIPLINE_META[d].label}] ${t}` : t;
-                    topicSel.appendChild(opt);
-                });
+            topicSel.innerHTML = \`<option value="ALL">Todos os Eixos</option>\`;
+            const topics = [...new Set(QUESTION_BANK
+                .filter(q => disc === "ALL" || q.discipline === disc)
+                .map(q => q.topic)
+                .filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+            topics.forEach(topic => {
+                const opt = document.createElement("option");
+                opt.value = topic;
+                opt.textContent = topic;
+                topicSel.appendChild(opt);
             });
             buildFlashcardDeck();
         }
@@ -4079,12 +4085,14 @@
             }
         }
 
-        function bootstrapApp() {
+        async function bootstrapApp() {
             if (appBootstrapped && QUESTION_BANK.length > 0) return;
+            initTheme();
+            loadHistory();
+            const countText = document.getElementById("available-count-text");
+            if (countText) countText.textContent = "Carregando questões do banco seguro...";
             try {
-                initTheme();
-                loadHistory();
-                buildCompleteQuestionBank();
+                await loadQuestionBankFromSupabase();
                 updateBankBadges();
                 updateHistoryDashboard();
                 initSetupControls();
@@ -4093,7 +4101,9 @@
                 initSummariesSection();
                 appBootstrapped = true;
             } catch (err) {
-                console.error("Erro ao inicializar o simulado:", err);
+                console.error("Erro ao carregar o banco de questões:", err);
+                if (countText) countText.textContent = "Não foi possível carregar as questões. Atualize a página ou tente novamente mais tarde.";
+                showToast("Falha ao conectar ao banco de questões. Tente atualizar a página.", true);
             }
         }
 
