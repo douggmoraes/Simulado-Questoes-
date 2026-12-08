@@ -45,13 +45,8 @@ Quando chegar a hora, no SQL Editor do projeto Supabase, executar nesta ordem:
 
 Depois, configurar os segredos no Supabase. Exemplo de comando (substitua os valores localmente, sem compartilhá-los):
 
-```bash
-supabase secrets set \
-  TURNSTILE_SECRET_KEY="SUA_SECRET_KEY" \
-  GRADING_SESSION_SECRET="UM_SEGREDO_ALEATORIO_LONGO" \
-  GRADING_RATE_LIMIT_PEPPER="OUTRO_SEGREDO_ALEATORIO_LONGO" \
-  TURNSTILE_ALLOWED_HOSTNAMES="simulado-concurso-phi.vercel.app,localhost" \
-  --project-ref wnvrpjqeecfayheopzqk
+```powershell
+supabase secrets set TURNSTILE_SECRET_KEY="SUA_SECRET_KEY" GRADING_SESSION_SECRET="UM_SEGREDO_ALEATORIO_LONGO" GRADING_RATE_LIMIT_PEPPER="OUTRO_SEGREDO_ALEATORIO_LONGO" TURNSTILE_ALLOWED_HOSTNAMES="simulado-concurso-phi.vercel.app,localhost" --project-ref wnvrpjqeecfayheopzqk
 ```
 
 Publicar as duas funções:
