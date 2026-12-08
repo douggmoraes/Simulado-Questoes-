@@ -83,7 +83,7 @@ Deno.serve(async (req) => {
     }
 
     const verification = await verifyResponse.json();
-    if (verification.success !== true) {
+    if (verification.success !== true || verification.action !== "grade") {
       return jsonResponse({ error: "A verificação anti-robô não foi aprovada. Tente novamente." }, 403);
     }
 
