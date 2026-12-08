@@ -152,7 +152,7 @@ Deno.serve(async (req) => {
 
     if (allowed !== true) {
       return jsonResponse(
-        { error: "Limite temporário de correções atingido. Aguarde um minuto e tente novamente." },
+        { error: "Limite temporário de correções atingido. Aguarde até 10 minutos e tente novamente." },
         429,
       );
     }
