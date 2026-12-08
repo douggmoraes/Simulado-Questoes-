@@ -15,7 +15,7 @@ Esta branch prepara a migração do simulado para usar o banco do Supabase sem e
 ## Arquivos
 
 - `migrations/20261208_secure_question_grading.sql`: cria a função interna de correção, acessível somente por `service_role`.
-- `migrations/20261208_grading_rate_limit.sql`: limita inicialmente a correção a 300 itens por minuto por endereço de origem.
+- `migrations/20261208_grading_rate_limit.sql`: limita inicialmente a correção a 1.200 itens a cada 10 minutos por endereço de origem.
 - `migrations/20261208_link_question_passages.sql`: relaciona questões de interpretação aos dois textos-base importados.
 - `functions/grade-questions/index.ts`: recebe as respostas, valida os dados, aplica o limite e chama a função interna.
 - `config.toml`: permite chamadas sem login; a Edge Function é responsável pelas validações.
