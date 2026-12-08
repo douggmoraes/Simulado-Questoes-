@@ -2466,6 +2466,7 @@
                     sitekey: TURNSTILE_SITE_KEY,
                     size: "invisible",
                     appearance: "interaction-only",
+                    action: "grade",
                     callback: token => {
                         removeWidget();
                         resolve(token);
@@ -2523,9 +2524,18 @@
                     source_id: q.sourceId || q.id,
                     answer: answers[offset + index] || "B"
                 }));
-                const { data, error } = await client.functions.invoke("grade-questions", {
-                    body: { answers: payload, session_token: sessionToken }
+                let activeSessionToken = sessionToken;
+                let { data, error } = await client.functions.invoke("grade-questions", {
+                    body: { answers: payload, session_token: activeSessionToken }
                 });
+                if (error && error.context?.status === 403) {
+                    gradingSessionToken = null;
+                    gradingSessionExpiresAt = 0;
+                    activeSessionToken = await getGradingSessionToken();
+                    ({ data, error } = await client.functions.invoke("grade-questions", {
+                        body: { answers: payload, session_token: activeSessionToken }
+                    }));
+                }
                 if (error) throw error;
                 (data?.results || []).forEach(result => resultsById.set(result.source_id, result));
             }
