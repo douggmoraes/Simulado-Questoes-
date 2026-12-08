@@ -33,7 +33,7 @@ const supabase = createClient(supabaseUrl, serviceRoleKey, {
 });
 
 function extractConst(source, name) {
-  const marker = new RegExp(`\\bconst\\s+${name}\\s*=\\s*`);
+  const marker = new RegExp(`\bconst\s+${name}\s*=\s*`);
   const match = marker.exec(source);
   if (!match) throw new Error(`Não encontrei a declaração ${name} no index.html.`);
 
@@ -81,11 +81,11 @@ function extractConst(source, name) {
 function normalizeStatement(value) {
   return String(value ?? "")
     .normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim()
-    .replace(/\\s+/g, " ");
+    .replace(/\s+/g, " ");
 }
 
 function cleanText(value) {
@@ -93,7 +93,7 @@ function cleanText(value) {
 }
 
 function examYear(label) {
-  const match = String(label ?? "").match(/\\b(19|20)\\d{2}\\b/);
+  const match = String(label ?? "").match(/\b(19|20)\d{2}\b/);
   return match ? Number(match[0]) : null;
 }
 
@@ -167,7 +167,7 @@ async function main() {
   const passages = Object.entries(passagesSource).map(([id, p]) => ({
     sourceId: id,
     title: p.title,
-    content: (p.paragraphs ?? []).join("\\n\\n"),
+    content: (p.paragraphs ?? []).join("\n\n"),
     source_url: null
   }));
 
