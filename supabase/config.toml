@@ -2,3 +2,6 @@ project_id = "wnvrpjqeecfayheopzqk"
 
 [functions.grade-questions]
 verify_jwt = false
+
+[functions.create-grading-session]
+verify_jwt = false
