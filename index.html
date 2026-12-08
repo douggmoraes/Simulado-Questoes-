@@ -3456,8 +3456,9 @@
 
         async function flipFlashcard() {
             const q = flashcardState.deck[flashcardState.currentIndex];
-            if (!q) return;
+            if (!q || flashcardState.isLoading) return;
             if (!q.answer) {
+                flashcardState.isLoading = true;
                 showToast("Carregando a resposta do cartão...");
                 try {
                     await gradeQuestionsOnServer([q], ["B"]);
@@ -3465,8 +3466,11 @@
                     console.error("Erro ao carregar resposta do flashcard:", err);
                     showToast("Não foi possível carregar este cartão. Tente novamente.", true);
                     return;
+                } finally {
+                    flashcardState.isLoading = false;
                 }
             }
+            renderFlashcard();
             flashcardState.isFlipped = !flashcardState.isFlipped;
             const inner = document.getElementById("fc-card-inner");
             if (inner) inner.classList.toggle("rotate-y-180", flashcardState.isFlipped);
