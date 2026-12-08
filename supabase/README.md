@@ -16,6 +16,7 @@ Esta branch prepara a migração do simulado para usar o banco do Supabase sem e
 
 - `migrations/20261208_secure_question_grading.sql`: cria a função interna de correção, acessível somente por `service_role`.
 - `migrations/20261208_grading_rate_limit.sql`: limita inicialmente a correção a 300 itens por minuto por endereço de origem.
+- `migrations/20261208_link_question_passages.sql`: relaciona questões de interpretação aos dois textos-base importados.
 - `functions/grade-questions/index.ts`: recebe as respostas, valida os dados, aplica o limite e chama a função interna.
 - `config.toml`: permite chamadas sem login; a Edge Function é responsável pelas validações.
 
@@ -39,6 +40,7 @@ Quando a etapa de testes estiver aprovada, a implantação exigirá o Supabase C
 1. Aplicar os arquivos SQL no SQL Editor do projeto Supabase, nesta ordem:
    - `migrations/20261208_secure_question_grading.sql`
    - `migrations/20261208_grading_rate_limit.sql`
+   - `migrations/20261208_link_question_passages.sql`
 2. Definir um segredo aleatório para o limite:
    `supabase secrets set GRADING_RATE_LIMIT_PEPPER="TROQUE-POR-UM-SEGREDO-ALEATORIO-LONGO" --project-ref wnvrpjqeecfayheopzqk`
 3. Depois de implementar e configurar o Turnstile, publicar:
